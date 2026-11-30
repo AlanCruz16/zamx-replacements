@@ -21,7 +21,7 @@ import {
   REDUCED_MOTION_QUERY,
   cappedPixelRatio,
   reducedMotionBlock,
-  useDecorativeBackground,
+  useDecorativeMotion,
   usePrefersReducedMotion,
 } from './decorative-motion';
 
@@ -44,19 +44,19 @@ describe('si toca montar un fondo decorativo', () => {
   test('no en un teléfono, por ancho que sea el aparato de al lado', () => {
     aparato({ ancho: MOBILE_BREAKPOINT_PX - 1, quieto: false });
 
-    expect(leer(useDecorativeBackground)).toBe(false);
+    expect(leer(useDecorativeMotion)).toBe(false);
   });
 
   test('sí en un escritorio que no ha pedido menos movimiento', () => {
     aparato({ ancho: MOBILE_BREAKPOINT_PX, quieto: false });
 
-    expect(leer(useDecorativeBackground)).toBe(true);
+    expect(leer(useDecorativeMotion)).toBe(true);
   });
 
   test('no en un escritorio que ha pedido menos movimiento', () => {
     aparato({ ancho: 1440, quieto: true });
 
-    expect(leer(useDecorativeBackground)).toBe(false);
+    expect(leer(useDecorativeMotion)).toBe(false);
   });
 });
 

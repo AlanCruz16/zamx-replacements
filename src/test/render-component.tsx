@@ -35,6 +35,18 @@ afterEach(() => {
   montado = null;
 });
 
+/**
+ * Dejar que termine lo que se resolvió en una promesa.
+ *
+ * `montar` es síncrono y eso basta mientras todo lo que se monta existe ya. No
+ * basta para lo que entra por `dynamic`: ahí el primer render devuelve el hueco
+ * y el módulo llega un microtask más tarde (ticket 15 de «usable-on-a-phone»).
+ * Quien pregunte por lo que vino de fuera pasa antes por aquí.
+ */
+export async function asentar(): Promise<void> {
+  await act(async () => {});
+}
+
 /** El spinner se reconoce por su animación, que es lo que el Customer percibe. */
 export function haySpinner(container: HTMLElement): boolean {
   return container.querySelector('.animate-spin') !== null;

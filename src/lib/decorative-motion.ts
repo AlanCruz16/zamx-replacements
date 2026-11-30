@@ -13,9 +13,12 @@ import { useEffect, useState } from 'react';
  * ninguna, y era el primer fondo que cualquiera carga. La segunda no se la
  * hacía nadie.
  *
- * Vive en un módulo porque los dos fondos tienen que contestarlas igual: el
- * ticket dice «la misma regla», y una regla copiada en dos sitios es una regla
- * que en el tercer cambio ya no es la misma. Lo que no cabe aquí son las
+ * Vive en un módulo porque todo lo que se mueve por adorno tiene que
+ * contestarlas igual: el ticket dice «la misma regla», y una regla copiada en
+ * dos sitios es una regla que en el tercer cambio ya no es la misma. Son tres
+ * quienes la piden —los dos fondos y la palabra que muta en la bienvenida, que
+ * la recibió en el ticket 16—, y el tercero es la prueba de que convenía que
+ * estuviera escrita una sola vez. Lo que no cabe aquí son las
  * animaciones que pinta el CSS —el `fadeIn` de la bienvenida, el rebote del
  * indicador de escritura—: ésas las apaga `globals.css` con el mismo `@media`,
  * y este módulo sólo nombra la consulta para que ambos digan lo mismo.
@@ -25,9 +28,9 @@ import { useEffect, useState } from 'react';
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 /**
- * El ancho por debajo del cual un fondo WebGL no se monta. Es el que
- * `DottedSurface` ya usaba: el `md` de Tailwind, que es donde esta app deja de
- * maquetarse como un teléfono.
+ * El ancho por debajo del cual no se monta nada que esté sólo por adorno. Es
+ * el que `DottedSurface` ya usaba: el `md` de Tailwind, que es donde esta app
+ * deja de maquetarse como un teléfono.
  */
 export const MOBILE_BREAKPOINT_PX = 768;
 
@@ -81,14 +84,22 @@ export function usePrefersReducedMotion(): boolean {
 }
 
 /**
- * Si toca montar un fondo WebGL decorativo.
+ * Si toca mover algo que sólo está por adorno.
  *
- * Falso mientras no haya nada montado —el fondo es lo más caro que esta app
- * pinta, y montarlo en el servidor para desmontarlo al hidratar es pagarlo dos
- * veces—, falso por debajo del breakpoint y falso si se ha pedido menos
- * movimiento.
+ * Falso mientras no haya nada montado —lo que esto guarda es lo más caro que
+ * esta app pinta, y montarlo en el servidor para desmontarlo al hidratar es
+ * pagarlo dos veces—, falso por debajo del breakpoint y falso si se ha pedido
+ * menos movimiento.
+ *
+ * Se llamaba `useDecorativeBackground` mientras lo único que preguntaba era si
+ * montar un fondo WebGL (ticket 15 y 16 de «usable-on-a-phone»). La regla
+ * nunca fue sobre fondos: es la de arriba, y la palabra que mutaba en la
+ * bienvenida —que no es un fondo— la necesita igual, por lo mismo y con la
+ * misma respuesta. Un nombre que dice quién fue el primero en usarla deja la
+ * siguiente llamada pareciendo un abuso, y de ahí a escribir el breakpoint por
+ * tercera vez hay un paso.
  */
-export function useDecorativeBackground(): boolean {
+export function useDecorativeMotion(): boolean {
   const reduced = usePrefersReducedMotion();
   const [wideEnough, setWideEnough] = useState(false);
 
