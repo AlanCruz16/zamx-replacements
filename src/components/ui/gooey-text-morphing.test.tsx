@@ -1,16 +1,23 @@
 /**
- * La palabra que cambia en la bienvenida (ticket 11 de «usable-on-a-phone»).
+ * La palabra que cambia en la bienvenida (tickets 11 y 16 de
+ * «usable-on-a-phone»).
  *
  * Quien ha pedido menos movimiento tiene que seguir pudiendo leerla, y eso no
  * es lo mismo que cortar el bucle: los `span` de la versión animada nacen
  * vacíos y es el bucle quien les pone el texto, así que cortarlo sin más deja
  * la bienvenida en blanco. Eso es lo que se comprueba aquí —que hay una
  * palabra— y no cuántos `requestAnimationFrame` se piden.
+ *
+ * Desde el ticket 16 un teléfono entra por esa misma rama, así que las mismas
+ * tres preguntas se le hacen también a él. Lo que las separa es sólo el
+ * aparato: el ancho en unas, la preferencia en otras. Si alguna vez contestan
+ * distinto, la regla volvió a tener dos mitades.
  */
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { aparato } from '@/test/aparato';
 import { montar } from '@/test/render-component';
+import { MOBILE_BREAKPOINT_PX } from '@/lib/decorative-motion';
 import { GooeyText } from './gooey-text-morphing';
 
 const PALABRAS = ['Ventiladores', 'Motores', 'Refacciones'];
@@ -42,7 +49,7 @@ afterEach(() => {
 
 describe('la palabra que cambia', () => {
   test('quieta, se lee', () => {
-    aparato({ quieto: true });
+    aparato({ ancho: 1440, quieto: true });
 
     const contenedor = montar(<GooeyText texts={PALABRAS} />);
 
@@ -50,7 +57,7 @@ describe('la palabra que cambia', () => {
   });
 
   test('quieta, no pasa por el filtro que sólo es legible con desenfoque', () => {
-    aparato({ quieto: true });
+    aparato({ ancho: 1440, quieto: true });
 
     const contenedor = montar(<GooeyText texts={PALABRAS} />);
 
@@ -58,7 +65,7 @@ describe('la palabra que cambia', () => {
   });
 
   test('quieta, no queda ningún bucle pidiendo fotogramas', () => {
-    aparato({ quieto: true });
+    aparato({ ancho: 1440, quieto: true });
     const pendientes = relojFalso();
 
     montar(<GooeyText texts={PALABRAS} />);
@@ -70,12 +77,46 @@ describe('la palabra que cambia', () => {
   });
 
   test('sin pedir nada, sigue animándose como antes', () => {
-    aparato({ quieto: false });
+    aparato({ ancho: 1440, quieto: false });
     const pendientes = relojFalso();
 
     const contenedor = montar(<GooeyText texts={PALABRAS} />);
 
     expect(pendientes.size).toBeGreaterThan(0);
     expect(contenedor.querySelector('[style*="threshold"]')).not.toBeNull();
+  });
+
+  test('en un teléfono, se lee igual', () => {
+    aparato({ ancho: MOBILE_BREAKPOINT_PX - 1 });
+
+    const contenedor = montar(<GooeyText texts={PALABRAS} />);
+
+    expect(contenedor.textContent).toContain(PALABRAS[0]);
+  });
+
+  test('en un teléfono, no pasa por el filtro que sólo es legible con desenfoque', () => {
+    aparato({ ancho: MOBILE_BREAKPOINT_PX - 1 });
+
+    const contenedor = montar(<GooeyText texts={PALABRAS} />);
+
+    expect(contenedor.innerHTML).not.toContain('url(#threshold)');
+  });
+
+  test('en un teléfono, no queda ningún bucle pidiendo fotogramas', () => {
+    aparato({ ancho: MOBILE_BREAKPOINT_PX - 1 });
+    const pendientes = relojFalso();
+
+    montar(<GooeyText texts={PALABRAS} />);
+
+    expect(pendientes.size).toBe(0);
+  });
+
+  test('en una tableta ancha sigue animándose: la regla mira el ancho, no el dedo', () => {
+    aparato({ ancho: MOBILE_BREAKPOINT_PX + 1 });
+    const pendientes = relojFalso();
+
+    montar(<GooeyText texts={PALABRAS} />);
+
+    expect(pendientes.size).toBeGreaterThan(0);
   });
 });
