@@ -43,8 +43,9 @@ Three, and all three are the Customer's:
 - No decorative background is running on a phone at all: since ticket 11 neither WebGL background
   mounts below 768px, so on any viewport in the list above the sign-in screen paints flat black and
   settles immediately. That black belongs to the screen, not to the shader — the wordmark and the
-  Clerk form are both white, so if the sign-in screen ever comes up pale, the background went
-  missing rather than the shader.
+  sign-in card (the app's own form since ticket 20; Clerk's widget on `/sign-up` and
+  `/sign-in/recuperar`) are both white, so if the sign-in screen ever comes up pale, the
+  background went missing rather than the shader.
 - **With reduced motion asked for** (iOS: Settings → Accessibility → Motion → Reduce Motion; macOS:
   System Settings → Accessibility → Display → Reduce Motion; Chrome DevTools: Rendering →
   "Emulate CSS prefers-reduced-motion"), no decoration moves anywhere: the welcome heading and the

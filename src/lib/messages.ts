@@ -256,6 +256,44 @@ const es = {
     submit: 'Guardar y Continuar',
   },
 
+  /**
+   * El inicio de sesión: `src/components/auth/SignInForm.tsx` (ticket 20 de
+   * «usable-on-a-phone»). Quien llega aquí todavía no tiene idioma elegido, así
+   * que lo lee en el idioma por defecto. Cada error dice qué hacer, no sólo qué
+   * falló.
+   */
+  signIn: {
+    title: 'Inicia sesión',
+    subtitle: 'Entra con tu correo y tu contraseña.',
+    emailLabel: 'Correo electrónico',
+    passwordLabel: 'Contraseña',
+    showPassword: 'Mostrar contraseña',
+    hidePassword: 'Ocultar contraseña',
+    submit: 'Continuar',
+    forgotPassword: '¿Olvidaste tu contraseña?',
+    noAccount: '¿No tienes cuenta?',
+    signUp: 'Crea una',
+    emailRequired: 'Escribe tu correo.',
+    passwordRequired: 'Escribe tu contraseña.',
+    wrongPassword: 'La contraseña no es correcta. Revísala o usa «¿Olvidaste tu contraseña?».',
+    unknownEmail:
+      'No hay ninguna cuenta con ese correo. Revisa cómo está escrito o crea una cuenta.',
+    invalidEmail: 'Ese correo no parece válido. Revisa cómo está escrito.',
+    tooManyAttempts: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.',
+    generic: 'No pudimos iniciar sesión. Revisa tu conexión y vuelve a intentarlo.',
+    codeTitle: 'Revisa tu correo',
+    codeSubtitle: (email: string) =>
+      `Es la primera vez que entras desde este navegador. Te enviamos un código a ${email}.`,
+    codeLabel: 'Código',
+    codeRequired: 'Escribe el código que te enviamos.',
+    wrongCode: 'El código no es correcto. Revísalo o pide uno nuevo.',
+    expiredCode: 'El código caducó. Pide uno nuevo.',
+    verify: 'Verificar',
+    resendCode: 'Enviar otro código',
+    codeResent: 'Te enviamos un código nuevo.',
+    startOver: 'Usar otra cuenta',
+  },
+
   /** El Quote Document en PDF: `src/components/pdf/QuoteDocument.tsx`. */
   quoteDocument: {
     /** Cómo se llama el archivo que descarga o recibe adjunto el Customer. */
@@ -441,6 +479,37 @@ const en: Messages = {
     phoneOptional: '(Optional)',
     phonePlaceholder: 'E.g. +52 55 1234 5678',
     submit: 'Save and Continue',
+  },
+
+  signIn: {
+    title: 'Sign in',
+    subtitle: 'Use your email and password.',
+    emailLabel: 'Email address',
+    passwordLabel: 'Password',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+    submit: 'Continue',
+    forgotPassword: 'Forgot your password?',
+    noAccount: "Don't have an account?",
+    signUp: 'Create one',
+    emailRequired: 'Enter your email.',
+    passwordRequired: 'Enter your password.',
+    wrongPassword: 'That password is not correct. Check it or use "Forgot your password?".',
+    unknownEmail: 'There is no account with that email. Check the spelling or create an account.',
+    invalidEmail: 'That email does not look valid. Check the spelling.',
+    tooManyAttempts: 'Too many attempts. Wait a few minutes and try again.',
+    generic: 'We could not sign you in. Check your connection and try again.',
+    codeTitle: 'Check your email',
+    codeSubtitle: (email: string) =>
+      `This is your first time signing in from this browser. We sent a code to ${email}.`,
+    codeLabel: 'Code',
+    codeRequired: 'Enter the code we sent you.',
+    wrongCode: 'That code is not correct. Check it or ask for a new one.',
+    expiredCode: 'That code has expired. Ask for a new one.',
+    verify: 'Verify',
+    resendCode: 'Send another code',
+    codeResent: 'We sent you a new code.',
+    startOver: 'Use another account',
   },
 
   quoteDocument: {

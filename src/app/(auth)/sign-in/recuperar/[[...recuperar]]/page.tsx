@@ -1,14 +1,30 @@
 import { SignIn } from '@clerk/nextjs';
+import { CLERK_WIDGET_PATH, SIGN_UP_PATH } from '@/lib/sign-in-flow';
 
-export default function SignInPage() {
+/**
+ * El widget de Clerk, en la única ruta donde sigue (ticket 20 de
+ * «usable-on-a-phone»).
+ *
+ * El inicio de sesión de todos los días es `../page.tsx`, dibujado por esta
+ * app. Aquí se llega sólo para lo que ese formulario no hace: recuperar la
+ * contraseña desde «¿Olvidaste tu contraseña?», un segundo paso que no sea el
+ * código por correo (`factor-two`) o una tarea de sesión pendiente (`tasks/…`).
+ * El widget retoma el intento de inicio de sesión que el formulario dejó a
+ * medias, así que no hace falta volver a escribir nada.
+ *
+ * No es una migración a medio terminar: el ticket 22 decide si la recuperación
+ * se queda aquí o se escribe a mano, y hasta entonces esta ruta es lo que evita
+ * dejar al Customer que olvidó su contraseña delante de un enlace muerto.
+ */
+export default function RecoveryPage() {
   return (
     <SignIn
       routing="path"
-      path="/sign-in"
-      signUpUrl="/sign-up"
+      path={CLERK_WIDGET_PATH}
+      signUpUrl={SIGN_UP_PATH}
       // Sin esto, Clerk sólo sabe a dónde ir si la URL trae `redirect_url`.
-      // Entrando directo a /sign-in no lo trae, y la sesión se queda en la
-      // misma página con el formulario ya vacío.
+      // Entrando directo aquí no lo trae, y la sesión se queda en la misma
+      // página con el formulario ya vacío.
       fallbackRedirectUrl="/"
       signUpFallbackRedirectUrl="/"
       appearance={{
