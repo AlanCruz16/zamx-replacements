@@ -34,8 +34,8 @@ import { useLeaveAccountScreen } from './use-leave-account-screen';
  * interfaz— y la protección de rutas de `src/proxy.ts` no cambia.
  *
  * Lo que este formulario no hace lo sigue haciendo el widget, en
- * `CLERK_WIDGET_PATH`: recuperar la contraseña (el ticket 22 decide si se queda
- * ahí) y cualquier segundo paso distinto del código por correo. Las decisiones
+ * `CLERK_WIDGET_PATH`: recuperar la contraseña y cualquier segundo paso
+ * distinto del código por correo. Se queda ahí a propósito (ADR-0005). Las decisiones
  * —a dónde ir, qué paso toca, qué decir ante cada error— están en
  * `@/lib/sign-in-flow`, donde se prueban sin React.
  */

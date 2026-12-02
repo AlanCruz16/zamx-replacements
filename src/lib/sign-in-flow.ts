@@ -10,8 +10,9 @@
 
 /**
  * Donde sigue montado el widget de Clerk, para lo que este formulario no hace:
- * recuperar la contraseña (hasta que el ticket 22 decida), cualquier segundo
- * paso que no sea un código por correo y las tareas de sesión pendientes. La
+ * recuperar la contraseña, cualquier segundo paso que no sea un código por
+ * correo y las tareas de sesión pendientes. Se queda en el widget a propósito:
+ * `docs/adr/0005-password-recovery-stays-on-clerks-widget.md`. La
  * URL dice `recuperar` porque es lo único que un Customer va a buscar ahí.
  * Cuelga de `/sign-in` a propósito: así la cubre la regla pública que ya había
  * en `src/proxy.ts` y la protección de rutas no cambia.
@@ -138,8 +139,9 @@ export type NextStep =
  * por correo la primera vez que alguien entra desde un navegador. El widget lo
  * resolvía solo, así que el formulario lo resuelve aquí. Cualquier otro segundo
  * paso —un autenticador, un SMS— se lo pasa al widget, que retoma el mismo
- * intento de inicio de sesión y sabe hacerlos todos; esta app no tiene ninguno
- * activado hoy, y escribirlos a mano es trabajo del ticket 22.
+ * intento de inicio de sesión y sabe hacerlos todos. El multifactor está
+ * apagado y fuera de alcance (ADR-0005); si alguien lo enciende, el widget ya
+ * lo cubre.
  */
 export function nextStep(
   status: string,

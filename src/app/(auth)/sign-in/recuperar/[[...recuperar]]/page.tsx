@@ -12,9 +12,11 @@ import { CLERK_WIDGET_PATH, SIGN_UP_PATH } from '@/lib/sign-in-flow';
  * El widget retoma el intento de inicio de sesión que el formulario dejó a
  * medias, así que no hace falta volver a escribir nada.
  *
- * No es una migración a medio terminar: el ticket 22 decide si la recuperación
- * se queda aquí o se escribe a mano, y hasta entonces esta ruta es lo que evita
- * dejar al Customer que olvidó su contraseña delante de un enlace muerto.
+ * No es una migración a medio terminar: se queda en el widget a propósito
+ * (`docs/adr/0005-password-recovery-stays-on-clerks-widget.md`). Se usa como
+ * mucho una vez por Customer, maneja credenciales, y Clerk ya resuelve aquí la
+ * recuperación, los segundos pasos y las tareas de sesión. No la reescribas sin
+ * revisar ese ADR.
  */
 export default function RecoveryPage() {
   return (

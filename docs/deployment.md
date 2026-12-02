@@ -188,10 +188,12 @@ chunks on top: about 72 KB for the account button on the chat screen, about 134 
 sign-in screen both load `clerk.browser.js` (322 KB) and **no `@clerk/ui` chunk at all**. That
 includes sign-in, so its prebuilt `<SignIn />` has nothing to render with. Nothing lazy-loads the UI
 back in. The prop belongs to the one provider in the root layout, so it is all-or-nothing. It can
-only be turned on once _no_ prebuilt Clerk component is left anywhere in the app: sign-in (ticket
-20), sign-up (21), password recovery (22) and the account button in both headers (23). Then ticket 24
-turns it on. Until all of those land, each one alone saves only its own per-component chunks, and the
-882 KB base stays on every screen. `clerk.browser.js` stays regardless: the headless hooks need it.
+only be turned on once _no_ prebuilt Clerk component is left anywhere in the app. The sign-in
+screen (ticket 20) and sign-up (ticket 21) are off the widget, but **password recovery stays on it on purpose**
+(ticket 22, [ADR-0005](adr/0005-password-recovery-stays-on-clerks-widget.md)). So the prop stays
+off, ticket 24 is not done, and the 882 KB base stays on every screen, as an accepted cost. Each
+screen taken off the widget saves only its own per-component chunks. `clerk.browser.js` stays
+regardless: the headless hooks need it.
 
 ### What is per-instance, and where it lives
 

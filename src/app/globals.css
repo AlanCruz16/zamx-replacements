@@ -100,9 +100,10 @@ body {
 
   Desde los tickets 20 y 21 el widget sólo queda en una pantalla: la
   recuperación de contraseña (`/sign-in/recuperar`, ticket 22), que además
-  pinta las casillas del código que Clerk manda para recuperarla. Esta regla
-  se borra cuando el 22 saque de ahí el widget, no antes: quitarla ahora
-  devolvería el zoom a quien recupera su contraseña.
+  pinta las casillas del código que Clerk manda para recuperarla. Esa
+  pantalla se queda en el widget a propósito (ADR-0005), así que esta regla
+  se queda también: quitarla devolvería el zoom a quien recupera su
+  contraseña.
 
   Aquí no sirve una clase de Tailwind pasada por `appearance`: Tailwind emite
   sus utilidades dentro de `@layer utilities`, y una capa pierde siempre contra
