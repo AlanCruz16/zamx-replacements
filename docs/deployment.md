@@ -118,6 +118,83 @@ Vercel project**. Ticket 27 describes the switch as small, and the mechanical ha
 begin until that exists. If the domain sits behind Cloudflare, the Clerk CNAME must be "DNS only",
 because Clerk's validation check fails against a proxied generic hostname.
 
+### What the domain does _not_ buy: the 870 KB (measured 2026-11-30)
+
+Worth reading before spending money on this, because it is easy to expect more from the purchase
+than it delivers. Measured on the deployed app at a phone width (375×812), the sign-in screen loads:
+
+| origin                                   | raw JavaScript | requests |
+| ---------------------------------------- | -------------- | -------- |
+| the app's own                            | 851 KB         | 16       |
+| `resolved-haddock-23.clerk.accounts.dev` | 870 KB         | 13       |
+
+(The true figure is 1338 KB, and it is not confined to sign-in. See the next section.)
+
+**A production instance serves those same 870 KB.** The chunks are `@clerk/ui` — `ui-common`
+(484 KB), `framework_ui` (130 KB), `vendors_ui` (107 KB), `signin_ui` (66 KB), `signup_ui` (32 KB,
+on the sign-in page), `subscriptionDetails_ui` (15 KB, for billing this app does not have), and
+three smaller ones. They come from Clerk's CDN because the app renders Clerk's prebuilt `<SignIn />`
+and `<SignUp />` components. Switching instances changes the host that serves them from
+`resolved-haddock-23.clerk.accounts.dev` to `clerk.<your-domain>`. The bytes are identical.
+
+So the domain buys: one fewer third-party origin to resolve and handshake, a production user pool,
+production session and rate limits, no telemetry, and no development banner. Real things, and the
+handshake is worth something on a phone.
+
+It does not buy the weight. That is separate, unblocked work — tickets 19 to 24 of
+`usable-on-a-phone`, which are about not using the prebuilt components at all. They need no purchase
+and can be done before or after the cutover without interfering with it.
+
+### Every screen pays for Clerk's UI, not only sign-in (measured 2026-12-01)
+
+The 870 KB above undercounts. It came from in-browser resource timings, which report 0 bytes for the
+two Clerk entry scripts: both are reached through a cross-origin redirect (`@clerk/ui@1` →
+`@clerk/ui@1.46.0`). Read from the response bodies, the sign-in screen loads **1338 KB of Clerk
+JavaScript in 13 requests**: 1017 KB of `@clerk/ui` plus 322 KB of `@clerk/clerk-js`.
+
+Raw (decoded) sizes per chunk at 375×812, one row per screen. ● means requested.
+
+| chunk                    | KB    | control, signed out¹ | control, signed in² | chat (`/`)³ | sign-in  |
+| ------------------------ | ----- | -------------------- | ------------------- | ----------- | -------- |
+| `clerk.browser.js`       | 321.5 | ●                    | ●                   | ●           | ●        |
+| `ui.browser.js`          | 147.1 | ●                    | ●                   | ●           | ●        |
+| `ui-common_ui`           | 484.4 | ●                    | ●                   | ●           | ●        |
+| `framework_ui`           | 129.6 | ●                    | ●                   | ●           | ●        |
+| `vendors_ui`             | 106.6 | ●                    | ●                   | ●           | ●        |
+| `subscriptionDetails_ui` | 14.6  | ●                    | ●                   | ●           | ●        |
+| `signin_ui`              | 65.9  |                      |                     |             | ●        |
+| `signup_ui`              | 31.7  |                      |                     | ●           | ●        |
+| `3736_ui`                | 19.5  |                      |                     | ●           | ●        |
+| `8746_ui`                | 9.6   |                      |                     | ●           | ●        |
+| `7181_ui`                | 7.9   |                      |                     | ●           | ●        |
+| `userbutton_ui`          | 3.5   |                      |                     | ●           |          |
+| **total**                |       | **1204**             | **1204**            | **1276**    | **1338** |
+
+¹ A temporary public page rendering only text, run locally against the same Clerk instance. Local
+and deployed sign-in matched chunk for chunk and byte for byte.
+² The deployed `/supervisor` opened by a Customer account. It is the gated 404, with no header and no
+Clerk component.
+³ The deployed chat screen, signed in as a Customer, with the header's `<UserButton />` mounted.
+
+**What it means.** The 721 KB shared base (`ui-common`, `framework`, `vendors`), `ui.browser.js` and
+`subscriptionDetails` load on _every_ screen. They load even on screens with no prebuilt component.
+The cause is not the header button: by default `<ClerkProvider>` prefetches `@clerk/ui` as soon as
+Clerk loads (`getClerkUIEntryChunk` in `@clerk/react`). Each prebuilt component adds only its own
+chunks on top: about 72 KB for the account button on the chat screen, about 134 KB for `<SignIn />`.
+
+**The switch is `prefetchUI={false}` on the provider.** Measured with it set: the control and the
+sign-in screen both load `clerk.browser.js` (322 KB) and **no `@clerk/ui` chunk at all**. That
+includes sign-in, so its prebuilt `<SignIn />` has nothing to render with. Nothing lazy-loads the UI
+back in. The prop belongs to the one provider in the root layout, so it is all-or-nothing. It can
+only be turned on once _no_ prebuilt Clerk component is left anywhere in the app: sign-in (ticket
+20), sign-up (21), password recovery (22) and the account button in both headers (23). Then ticket 24
+turns it on. Until all of those land, each one alone saves only its own per-component chunks, and the
+882 KB base stays on every screen. `clerk.browser.js` stays regardless: the headless hooks need it.
+
+Not measured: a real supervisor screen, signed in as a supervisor. It mounts the same
+`<UserButton />` as the Customer header, and the base comes from the provider, so it should match
+the chat column. Confirming that needs a supervisor account.
+
 ### What is per-instance, and where it lives
 
 Five values change together, split across two systems that are configured in different places:
