@@ -154,27 +154,29 @@ JavaScript in 13 requests**: 1017 KB of `@clerk/ui` plus 322 KB of `@clerk/clerk
 
 Raw (decoded) sizes per chunk at 375×812, one row per screen. ● means requested.
 
-| chunk                    | KB    | control, signed out¹ | control, signed in² | chat (`/`)³ | sign-in  |
-| ------------------------ | ----- | -------------------- | ------------------- | ----------- | -------- |
-| `clerk.browser.js`       | 321.5 | ●                    | ●                   | ●           | ●        |
-| `ui.browser.js`          | 147.1 | ●                    | ●                   | ●           | ●        |
-| `ui-common_ui`           | 484.4 | ●                    | ●                   | ●           | ●        |
-| `framework_ui`           | 129.6 | ●                    | ●                   | ●           | ●        |
-| `vendors_ui`             | 106.6 | ●                    | ●                   | ●           | ●        |
-| `subscriptionDetails_ui` | 14.6  | ●                    | ●                   | ●           | ●        |
-| `signin_ui`              | 65.9  |                      |                     |             | ●        |
-| `signup_ui`              | 31.7  |                      |                     | ●           | ●        |
-| `3736_ui`                | 19.5  |                      |                     | ●           | ●        |
-| `8746_ui`                | 9.6   |                      |                     | ●           | ●        |
-| `7181_ui`                | 7.9   |                      |                     | ●           | ●        |
-| `userbutton_ui`          | 3.5   |                      |                     | ●           |          |
-| **total**                |       | **1204**             | **1204**            | **1276**    | **1338** |
+| chunk                    | KB    | control, signed out¹ | control, signed in² | chat (`/`)³ and supervisor⁴ | sign-in  |
+| ------------------------ | ----- | -------------------- | ------------------- | --------------------------- | -------- |
+| `clerk.browser.js`       | 321.5 | ●                    | ●                   | ●                           | ●        |
+| `ui.browser.js`          | 147.1 | ●                    | ●                   | ●                           | ●        |
+| `ui-common_ui`           | 484.4 | ●                    | ●                   | ●                           | ●        |
+| `framework_ui`           | 129.6 | ●                    | ●                   | ●                           | ●        |
+| `vendors_ui`             | 106.6 | ●                    | ●                   | ●                           | ●        |
+| `subscriptionDetails_ui` | 14.6  | ●                    | ●                   | ●                           | ●        |
+| `signin_ui`              | 65.9  |                      |                     |                             | ●        |
+| `signup_ui`              | 31.7  |                      |                     | ●                           | ●        |
+| `3736_ui`                | 19.5  |                      |                     | ●                           | ●        |
+| `8746_ui`                | 9.6   |                      |                     | ●                           | ●        |
+| `7181_ui`                | 7.9   |                      |                     | ●                           | ●        |
+| `userbutton_ui`          | 3.5   |                      |                     | ●                           |          |
+| **total**                |       | **1204**             | **1204**            | **1276**                    | **1338** |
 
 ¹ A temporary public page rendering only text, run locally against the same Clerk instance. Local
 and deployed sign-in matched chunk for chunk and byte for byte.
 ² The deployed `/supervisor` opened by a Customer account. It is the gated 404, with no header and no
 Clerk component.
 ³ The deployed chat screen, signed in as a Customer, with the header's `<UserButton />` mounted.
+⁴ The deployed `/supervisor`, `/supervisor/requests` and `/supervisor/customers`, signed in as a
+Supervisor. All three requested exactly the chat screen's chunks.
 
 **What it means.** The 721 KB shared base (`ui-common`, `framework`, `vendors`), `ui.browser.js` and
 `subscriptionDetails` load on _every_ screen. They load even on screens with no prebuilt component.
@@ -190,10 +192,6 @@ only be turned on once _no_ prebuilt Clerk component is left anywhere in the app
 20), sign-up (21), password recovery (22) and the account button in both headers (23). Then ticket 24
 turns it on. Until all of those land, each one alone saves only its own per-component chunks, and the
 882 KB base stays on every screen. `clerk.browser.js` stays regardless: the headless hooks need it.
-
-Not measured: a real supervisor screen, signed in as a supervisor. It mounts the same
-`<UserButton />` as the Customer header, and the base comes from the provider, so it should match
-the chat column. Confirming that needs a supervisor account.
 
 ### What is per-instance, and where it lives
 
