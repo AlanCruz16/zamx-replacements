@@ -336,6 +336,27 @@ describe('el paso por el widget', () => {
 });
 
 describe('pedir otro código', () => {
+  test('lo manda, lo dice y borra el que estaba escrito, que ya no sirve', async () => {
+    signIn.password.mockImplementation(async () => {
+      signIn.status = 'needs_client_trust';
+      signIn.supportedSecondFactors = [{ strategy: 'email_code' }];
+      return { error: null };
+    });
+    const container = await render();
+    await signInWith(container, 'cliente@empresa.mx', 'buena');
+    type(field(container, 'code'), '000000');
+
+    const resend = [...container.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes(t.resendCode)
+    )!;
+    await act(async () => resend.click());
+    await asentar();
+
+    expect(signIn.mfa.sendEmailCode).toHaveBeenCalledTimes(2);
+    expect(container.textContent).toContain(t.codeResent);
+    expect(field(container, 'code').value).toBe('');
+  });
+
   test('si falla la red, lo dice y devuelve los botones', async () => {
     signIn.password.mockImplementation(async () => {
       signIn.status = 'needs_client_trust';

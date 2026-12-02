@@ -18,10 +18,14 @@
  */
 export const CLERK_WIDGET_PATH = '/sign-in/recuperar';
 
-/** El alta, que sigue en el widget hasta el ticket 21. */
+/** El alta, dibujada por esta app desde el ticket 21. */
 export const SIGN_UP_PATH = '/sign-up';
 
-const SIGN_IN_PATH = '/sign-in';
+/** El inicio de sesión, al que enlaza el alta. */
+export const SIGN_IN_PATH = '/sign-in';
+
+/** Las pantallas de cuenta: con la sesión abierta, volver a ellas no sirve de nada. */
+const ACCOUNT_PATHS = [SIGN_IN_PATH, SIGN_UP_PATH];
 
 /**
  * A dónde mandar al Customer cuando su sesión ya está abierta.
@@ -30,7 +34,8 @@ const SIGN_IN_PATH = '/sign-in';
  * lo trajo aquí, y la raíz si no hay. Sólo se acepta una ruta de esta misma
  * app —una `redirect_url` es un parámetro que cualquiera puede escribir en un
  * enlace— y nunca el propio inicio de sesión, que dejaría al Customer con la
- * sesión abierta delante del formulario vacío.
+ * sesión abierta delante del formulario vacío. Lo mismo vale para el alta
+ * (ticket 21), que usa esta misma función.
  */
 export function destinationAfterSignIn(redirectUrl: string | null, origin: string): string {
   if (!redirectUrl) return '/';
@@ -43,7 +48,8 @@ export function destinationAfterSignIn(redirectUrl: string | null, origin: strin
   }
 
   if (url.origin !== origin) return '/';
-  if (url.pathname === SIGN_IN_PATH || url.pathname.startsWith(`${SIGN_IN_PATH}/`)) return '/';
+  if (ACCOUNT_PATHS.some((path) => url.pathname === path || url.pathname.startsWith(`${path}/`)))
+    return '/';
 
   return `${url.pathname}${url.search}${url.hash}`;
 }
@@ -92,8 +98,11 @@ const FAILURES: Record<string, SignInFailure> = {
 
 const GENERIC: SignInFailure = { field: 'form', message: 'generic' };
 
-/** El código de un error de Clerk, venga como respuesta del API o como error suyo. */
-function clerkErrorCode(error: unknown): string | null {
+/**
+ * El código de un error de Clerk, venga como respuesta del API o como error
+ * suyo. Lo usa también el alta (`./sign-up-flow`).
+ */
+export function clerkErrorCode(error: unknown): string | null {
   if (typeof error !== 'object' || error === null) return null;
 
   const first = (error as { errors?: unknown }).errors;

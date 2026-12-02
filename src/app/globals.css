@@ -98,10 +98,11 @@ body {
   Clerk con su propio CSS, por debajo de 16px, y no sólo el del correo —
   también las casillas del código de verificación y el teléfono.
 
-  Desde el ticket 20 el widget sólo queda en dos pantallas: la creación de
-  cuenta (`/sign-up`, ticket 21) y la recuperación de contraseña
-  (`/sign-in/recuperar`, ticket 22). Esta regla se borra con la última de las
-  dos, no antes: quitarla ahora devolvería el zoom a quien crea una cuenta.
+  Desde los tickets 20 y 21 el widget sólo queda en una pantalla: la
+  recuperación de contraseña (`/sign-in/recuperar`, ticket 22), que además
+  pinta las casillas del código que Clerk manda para recuperarla. Esta regla
+  se borra cuando el 22 saque de ahí el widget, no antes: quitarla ahora
+  devolvería el zoom a quien recupera su contraseña.
 
   Aquí no sirve una clase de Tailwind pasada por `appearance`: Tailwind emite
   sus utilidades dentro de `@layer utilities`, y una capa pierde siempre contra
