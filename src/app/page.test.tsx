@@ -44,11 +44,11 @@ vi.mock('@ai-sdk/react', () => ({ useChat }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/components/layout/Navbar', () => ({ default: () => null }));
 vi.mock('@/components/ui/dotted-surface', () => ({ DottedSurface: () => null }));
-// `GooeyText` sólo pinta una palabra a la vez, y la primera la pone un
+// `RollingWord` sólo pinta una palabra a la vez y las demás llegan con un
 // temporizador. Sustituirlo por la lista entera deja ver lo único que decide la
 // pantalla: qué palabras le entrega.
-vi.mock('@/components/ui/gooey-text-morphing', () => ({
-  GooeyText: ({ texts }: { texts: string[] }) => <div>{texts.join(' ')}</div>,
+vi.mock('@/components/ui/rolling-word', () => ({
+  RollingWord: ({ texts }: { texts: string[] }) => <div>{texts.join(' ')}</div>,
 }));
 
 // jsdom no implementa el desplazamiento; la pantalla lo pide en cada mensaje.
