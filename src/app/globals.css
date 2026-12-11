@@ -93,9 +93,17 @@ body {
 /*
   iOS hace zoom sobre cualquier campo cuya letra mida menos de 16px, y deshacer
   ese zoom es cosa del Customer: la página se queda desplazada y recortada. Los
-  campos del alta los pinta esta app y van en `text-base`; los del inicio de
-  sesión los pinta Clerk con su propio CSS, por debajo de 16px, y no sólo el del
-  correo — también las casillas del código de verificación y el teléfono.
+  campos del alta y del inicio de sesión los pinta esta app y van en
+  `text-base` (`@/components/auth/field`); los del widget de Clerk los pinta
+  Clerk con su propio CSS, por debajo de 16px, y no sólo el del correo —
+  también las casillas del código de verificación y el teléfono.
+
+  Desde los tickets 20 y 21 el widget sólo queda en una pantalla: la
+  recuperación de contraseña (`/sign-in/recuperar`, ticket 22), que además
+  pinta las casillas del código que Clerk manda para recuperarla. Esa
+  pantalla se queda en el widget a propósito (ADR-0005), así que esta regla
+  se queda también: quitarla devolvería el zoom a quien recupera su
+  contraseña.
 
   Aquí no sirve una clase de Tailwind pasada por `appearance`: Tailwind emite
   sus utilidades dentro de `@layer utilities`, y una capa pierde siempre contra
