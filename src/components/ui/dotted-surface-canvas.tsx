@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { useTheme } from 'next-themes';
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { cappedPixelRatio } from '@/lib/decorative-motion';
+import { cappedPixelRatio, frameIsDue } from '@/lib/decorative-motion';
 
 export type DottedSurfaceProps = Omit<React.ComponentProps<'div'>, 'ref'>;
 
@@ -97,10 +97,13 @@ export default function DottedSurfaceCanvas({ className, ...props }: DottedSurfa
     camera.lookAt(scene.position);
 
     let animationFrameId: number;
+    let lastPainted = -Infinity;
 
     // Animation function
-    const animate = () => {
+    const animate = (now: number) => {
       animationFrameId = requestAnimationFrame(animate);
+      if (!frameIsDue(now, lastPainted)) return;
+      lastPainted = now;
 
       const time = Date.now() * 0.001; // Convert to seconds
 
@@ -135,7 +138,7 @@ export default function DottedSurfaceCanvas({ className, ...props }: DottedSurfa
     window.addEventListener('resize', handleResize);
 
     // Start animation
-    animate();
+    animate(performance.now());
 
     // Cleanup function
     const currentContainer = containerRef.current;

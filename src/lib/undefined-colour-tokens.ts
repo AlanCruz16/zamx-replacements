@@ -1,7 +1,8 @@
 /**
  * Los tokens de color que este proyecto **no** define.
  *
- * `ExpandableTabs` y `GooeyTextMorphing` se copiaron de una biblioteca externa
+ * `ExpandableTabs` y `GooeyTextMorphing` (sustituido después por
+ * `RollingWord`) se copiaron de una biblioteca externa
  * que da por hecho el sistema de diseño de shadcn/ui: `--color-border`,
  * `--color-muted`, `--color-background` y compañía. Este repo nunca lo adoptó;
  * su `@theme` (ver `src/app/globals.css`) define tres colores de marca y nada

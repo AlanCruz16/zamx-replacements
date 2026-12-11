@@ -20,6 +20,7 @@ import {
   MOBILE_BREAKPOINT_PX,
   REDUCED_MOTION_QUERY,
   cappedPixelRatio,
+  frameIsDue,
   reducedMotionBlock,
   useDecorativeMotion,
   usePrefersReducedMotion,
@@ -141,5 +142,33 @@ describe('lo que la hoja de estilos apaga', () => {
     const bloque = reducedMotionBlock(hoja);
     expect(bloque).toContain('.b');
     expect(bloque).not.toContain('.fuera');
+  });
+});
+
+describe('a cuántos fotogramas se anima un fondo', () => {
+  /** Cuántos fotogramas se pintan en un segundo de una pantalla a `hz`. */
+  function pintadosEnUnSegundo(hz: number): number {
+    let ultimo = -Infinity;
+    let pintados = 0;
+    for (let i = 0; i < hz; i++) {
+      const ahora = (i * 1000) / hz;
+      if (frameIsDue(ahora, ultimo)) {
+        ultimo = ahora;
+        pintados++;
+      }
+    }
+    return pintados;
+  }
+
+  test('a 120 Hz pinta 30 por segundo, no 120', () => {
+    expect(pintadosEnUnSegundo(120)).toBe(30);
+  });
+
+  test('a 60 Hz, uno de cada dos', () => {
+    expect(pintadosEnUnSegundo(60)).toBe(30);
+  });
+
+  test('el primer fotograma se pinta siempre', () => {
+    expect(frameIsDue(0, -Infinity)).toBe(true);
   });
 });

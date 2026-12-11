@@ -4,6 +4,37 @@
   --color-brand-blue: #004b87;
   --color-brand-light: #0066b3;
   --color-brand-dark: #00335c;
+
+  /*
+    La palabra que cambia en la bienvenida (`RollingWord`). Sólo `transform` y
+    `opacity`, a propósito: son lo único que Safari compone en la GPU sin volver
+    a pintar el texto. Un desenfoque animado aquí devolvería el coste que tenía
+    la versión con filtro SVG.
+  */
+  --animate-roll-in: roll-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-roll-out: roll-out 0.6s ease-in forwards;
+
+  @keyframes roll-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.6em);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes roll-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-0.6em);
+    }
+  }
 }
 
 :root {

@@ -6,7 +6,7 @@ import type { Doc } from '../../convex/_generated/dataModel';
 import type { FunctionReturnType } from 'convex/server';
 import { findSubmission, SUBMIT_QUOTE_TOOL } from '../../convex/lib/chat';
 import Navbar from '@/components/layout/Navbar';
-import { GooeyText } from '@/components/ui/gooey-text-morphing';
+import { RollingWord } from '@/components/ui/rolling-word';
 import { DottedSurface } from '@/components/ui/dotted-surface';
 import {
   BotMessageSquare,
@@ -431,10 +431,8 @@ function ChatDashboard({
                   {t.quoteHere}
                 </p>
                 <div className="h-[80px] md:h-[100px] flex items-center justify-center w-full -mt-2">
-                  <GooeyText
+                  <RollingWord
                     texts={t.morphingWords}
-                    morphTime={1}
-                    cooldownTime={0.6}
                     className="font-bold w-full"
                     textClassName="text-4xl md:text-5xl text-[var(--color-brand-blue)] dark:text-[var(--color-brand-light)]"
                   />

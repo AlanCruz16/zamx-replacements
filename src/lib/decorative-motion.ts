@@ -45,6 +45,26 @@ export const MOBILE_BREAKPOINT_PX = 768;
  */
 export const MAX_PIXEL_RATIO = 2;
 
+/**
+ * Los fotogramas por segundo a los que se anima un fondo decorativo.
+ *
+ * Safari llama a `requestAnimationFrame` al ritmo de la pantalla, que en un
+ * Mac con ProMotion son 120 por segundo. Las olas del fondo de puntos se mueven
+ * despacio y a 30 no se distinguen; medido en Safari de macOS 27, el fondo
+ * pasa de ≈45 % a ≈12 % de CPU en los procesos de WebKit.
+ */
+export const DECORATIVE_FPS = 30;
+
+/**
+ * Si ya toca pintar otro fotograma, dado cuándo se pintó el último. Los
+ * tiempos son los de `requestAnimationFrame`, en ms. Se deja un milisegundo de
+ * margen porque los fotogramas no llegan exactos: sin él, a 60 Hz se pintaría
+ * uno de cada tres y no uno de cada dos.
+ */
+export function frameIsDue(now: number, lastPainted: number, fps = DECORATIVE_FPS): boolean {
+  return now - lastPainted >= 1000 / fps - 1;
+}
+
 /** La densidad a la que rasterizar, sin pasar de `MAX_PIXEL_RATIO`. */
 export function cappedPixelRatio(devicePixelRatio: number): number {
   // Un aparato que no contesta densidad —o contesta algo que no es un número—
